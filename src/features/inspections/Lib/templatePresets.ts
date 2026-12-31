@@ -667,6 +667,115 @@ const EV_HYBRID: PresetSection[] = [
   },
 ]
 
+/* -------------------------------------------------------------------------- */
+/* Pre-delivery inspection, electric and hybrid                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The checklist a dealer or service centre runs before a vehicle is handed to
+ * its buyer. Every check carries a stable `code`, so a workshop that renames a
+ * check, or installs the list in another language, can still match its results
+ * to records kept elsewhere under the same key.
+ */
+const PDI_EXTERIOR: PresetSection = {
+  key: 'exterior',
+  items: [
+    { key: 'pdiBodyScratches', code: 'body_scratches' },
+    { key: 'pdiFluidLeaks', code: 'fluid_leaks' },
+    { key: 'pdiWindows', code: 'windows' },
+    { key: 'pdiTires', code: 'tires' },
+    { key: 'pdiLights', code: 'lights' },
+    { key: 'pdiHood', code: 'hood' },
+    { key: 'pdiUndercarriage', code: 'undercarriage' },
+    { key: 'pdiDoors', code: 'doors' },
+  ],
+}
+
+const PDI_INTERIOR: PresetSection = {
+  key: 'interior',
+  items: [
+    { key: 'pdiInteriorControls', code: 'interior_controls' },
+    { key: 'pdiSteeringButtons', code: 'steering_buttons' },
+    { key: 'pdiFeatures', code: 'features' },
+    { key: 'pdiInfotainment', code: 'infotainment' },
+    { key: 'pdiDashboardWarnings', code: 'dashboard_warnings' },
+    { key: 'pdiWindowsAlarm', code: 'windows_alarm' },
+  ],
+}
+
+/** Hybrids only: a battery-electric vehicle has none of these parts. */
+const PDI_ENGINE: PresetSection = {
+  key: 'pdiEngine',
+  items: [
+    { key: 'pdiOilFluidLeak', code: 'oil_fluid_leak' },
+    { key: 'pdiElectricalCircuitFuse', code: 'electrical_circuit_fuse' },
+    { key: 'pdiFluidLevels', code: 'fluid_levels' },
+    { key: 'pdiFuelPumpPipes', code: 'fuel_pump_pipes' },
+    { key: 'pdiRadiatorCap', code: 'radiator_cap' },
+    { key: 'pdiWaterPump', code: 'water_pump' },
+    { key: 'pdiIgnitionSystem', code: 'ignition_system' },
+  ],
+}
+
+/**
+ * Only the state of health carries a limit: under 70 % the vehicle fails. The
+ * other readings are recorded as measured, since what is acceptable depends on
+ * the pack.
+ */
+const PDI_BATTERY: PresetSection = {
+  key: 'pdiBatteryHealth',
+  items: [
+    { key: 'pdiBatteryType', code: 'battery_type', inputType: 'text' },
+    {
+      key: 'pdiSoh',
+      code: 'soh',
+      inputType: 'measurement',
+      unit: '%',
+      minValue: 70,
+      required: true,
+      allowNotApplicable: false,
+      defaultSeverity: 'fail',
+    },
+    { key: 'pdiSocBattery', code: 'soc_battery', inputType: 'measurement', unit: '%' },
+    { key: 'pdiSocDashboard', code: 'soc_dashboard', inputType: 'measurement', unit: '%' },
+    { key: 'pdiSoe', code: 'soe', inputType: 'measurement', unit: 'kWh' },
+    { key: 'pdiFactoryCapacity', code: 'factory_capacity', inputType: 'measurement', unit: 'kWh' },
+    { key: 'pdiCurrentCapacity', code: 'current_capacity', inputType: 'measurement', unit: 'kWh' },
+    { key: 'pdiMinVoltage', code: 'min_voltage', inputType: 'measurement', unit: 'V' },
+    { key: 'pdiMaxVoltage', code: 'max_voltage', inputType: 'measurement', unit: 'V' },
+    { key: 'pdiTotalVoltage', code: 'total_voltage', inputType: 'measurement', unit: 'V' },
+    {
+      key: 'pdiVoltageDifference',
+      code: 'voltage_difference',
+      inputType: 'measurement',
+      unit: 'V',
+    },
+    { key: 'pdiTotalCellNumber', code: 'total_cell_number', inputType: 'text' },
+    { key: 'pdiMinVoltageCell', code: 'min_voltage_cell_number', inputType: 'text' },
+    { key: 'pdiMaxVoltageCell', code: 'max_voltage_cell_number', inputType: 'text' },
+    { key: 'pdiMinTemperature', code: 'min_temperature', inputType: 'measurement', unit: '°C' },
+    { key: 'pdiMaxTemperature', code: 'max_temperature', inputType: 'measurement', unit: '°C' },
+    { key: 'pdiTotalModuleNumber', code: 'total_module_number', inputType: 'text' },
+    { key: 'pdiMinTemperatureModule', code: 'min_temperature_module', inputType: 'text' },
+    { key: 'pdiMaxTemperatureModule', code: 'max_temperature_module', inputType: 'text' },
+    { key: 'pdiAuxBatteryBefore', code: 'aux_battery_before', inputType: 'measurement', unit: 'V' },
+    { key: 'pdiAuxBatteryAfter', code: 'aux_battery_after', inputType: 'measurement', unit: 'V' },
+    {
+      key: 'pdiAccumulatedCharge',
+      code: 'accumulated_charge',
+      inputType: 'measurement',
+      unit: 'kWh',
+    },
+    { key: 'pdiChargingCount', code: 'charging_count', inputType: 'text' },
+    { key: 'pdiFullChargeCount', code: 'full_charge_count', inputType: 'text' },
+    { key: 'pdiDcChargeNotes', code: 'dc_charge_notes', inputType: 'text' },
+    { key: 'pdiDtc', code: 'dtc', inputType: 'text' },
+  ],
+}
+
+const PDI_EV: PresetSection[] = [PDI_EXTERIOR, PDI_INTERIOR, PDI_BATTERY]
+const PDI_HYBRID: PresetSection[] = [PDI_EXTERIOR, PDI_INTERIOR, PDI_ENGINE, PDI_BATTERY]
+
 const MARINE: PresetSection[] = [
   {
     key: 'hullStructure',
@@ -856,6 +965,22 @@ export const TEMPLATE_PRESETS: TemplatePreset[] = [
     severityScale: 'eu',
     group: 'specialist',
     sections: EV_HYBRID,
+  },
+  {
+    id: 'pdi-ev',
+    country: null,
+    standard: 'custom',
+    severityScale: 'basic',
+    group: 'specialist',
+    sections: PDI_EV,
+  },
+  {
+    id: 'pdi-hybrid',
+    country: null,
+    standard: 'custom',
+    severityScale: 'basic',
+    group: 'specialist',
+    sections: PDI_HYBRID,
   },
   {
     id: 'marine',

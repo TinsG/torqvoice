@@ -54,6 +54,16 @@
       "name": "Vehicle check-in",
       "description": "The walk-round at drop-off, done with the customer standing there: how the car arrived, what was already on the body, what was left inside. Prints on the work order the customer signs.",
       "standardLabel": "Workshop"
+    },
+    "pdi-ev": {
+      "name": "Pre-delivery inspection, electric vehicle",
+      "description": "Exterior, interior and traction battery checks before a vehicle is handed to its buyer, graded pass or fail. A state of health under 70 % fails the inspection.",
+      "standardLabel": "Pre-delivery inspection"
+    },
+    "pdi-hybrid": {
+      "name": "Pre-delivery inspection, hybrid vehicle",
+      "description": "The electric pre-delivery checklist with the engine section a hybrid needs: leaks, fluids, fuel, cooling and ignition.",
+      "standardLabel": "Pre-delivery inspection"
     }
   },
   "sections": {
@@ -96,7 +106,9 @@
     "no_s8": "Nuisance",
     "no_s10": "Presentation at a traffic station",
     "arrival": "Arrival",
-    "exteriorWalkround": "Exterior walk-round"
+    "exteriorWalkround": "Exterior walk-round",
+    "pdiEngine": "Engine",
+    "pdiBatteryHealth": "Battery health"
   },
   "checks": {
     "registrationPlates": "Registration plates",
@@ -442,7 +454,54 @@
     "wheelsAndTyresVisual": "Wheels and tyres, visual",
     "seatsAndTrim": "Seats and trim",
     "floorAndMats": "Floor and mats",
-    "infotainmentControls": "Infotainment and controls"
+    "infotainmentControls": "Infotainment and controls",
+    "pdiBodyScratches": "Scratches or cracks on the body",
+    "pdiFluidLeaks": "Leaks around the vehicle, and what is leaking",
+    "pdiWindows": "All windows, for cracks or chips",
+    "pdiTires": "Tyre treads even",
+    "pdiLights": "Front and rear lights working",
+    "pdiHood": "Bonnet opens and closes properly",
+    "pdiUndercarriage": "Undercarriage and battery underside",
+    "pdiDoors": "All doors close properly",
+    "pdiInteriorControls": "Seats and interior controls work",
+    "pdiSteeringButtons": "Steering wheel buttons work",
+    "pdiFeatures": "Fitted options work (navigation, sunroof)",
+    "pdiInfotainment": "Infotainment screen and speakers work",
+    "pdiDashboardWarnings": "No warning lights on the dashboard",
+    "pdiWindowsAlarm": "Window lifts and alarm work",
+    "pdiOilFluidLeak": "Oil, fluid or coolant leak",
+    "pdiElectricalCircuitFuse": "Electrical circuit and fuses",
+    "pdiFluidLevels": "Fluid levels (oil, brake, transmission, power steering, coolant)",
+    "pdiFuelPumpPipes": "Fuel pump and pipes",
+    "pdiRadiatorCap": "Radiator and cap",
+    "pdiWaterPump": "Water pump, for noise or leaks",
+    "pdiIgnitionSystem": "Ignition system operation",
+    "pdiBatteryType": "Battery type",
+    "pdiSoh": "State of health (SOH)",
+    "pdiSocBattery": "State of charge, battery reading",
+    "pdiSocDashboard": "State of charge, dashboard reading",
+    "pdiSoe": "State of energy (SOE)",
+    "pdiFactoryCapacity": "Factory capacity",
+    "pdiCurrentCapacity": "Current capacity",
+    "pdiMinVoltage": "Minimum cell voltage",
+    "pdiMaxVoltage": "Maximum cell voltage",
+    "pdiTotalVoltage": "Total pack voltage",
+    "pdiVoltageDifference": "Cell voltage difference",
+    "pdiTotalCellNumber": "Number of cells",
+    "pdiMinVoltageCell": "Cell with the lowest voltage",
+    "pdiMaxVoltageCell": "Cell with the highest voltage",
+    "pdiMinTemperature": "Minimum battery temperature",
+    "pdiMaxTemperature": "Maximum battery temperature",
+    "pdiTotalModuleNumber": "Number of temperature modules",
+    "pdiMinTemperatureModule": "Module with the lowest temperature",
+    "pdiMaxTemperatureModule": "Module with the highest temperature",
+    "pdiAuxBatteryBefore": "12 V battery before the test",
+    "pdiAuxBatteryAfter": "12 V battery after the test",
+    "pdiAccumulatedCharge": "Accumulated charging energy",
+    "pdiChargingCount": "Charging count",
+    "pdiFullChargeCount": "Full charge count",
+    "pdiDcChargeNotes": "DC charging notes",
+    "pdiDtc": "Diagnostic trouble codes"
   },
   "descriptions": {
     "annexIItem0ConfirmsVehicle": "Annex I, item 0. Confirms the vehicle presented matches its papers.",
