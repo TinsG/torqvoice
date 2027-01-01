@@ -1,5 +1,6 @@
 'use client'
 
+import { shownCheckCode } from '@/features/dvi/Lib/inspectionBridge'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import {
@@ -279,7 +280,7 @@ export function InspectionHandoffClient({
           <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', tone.bar)} aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">
-              {item.code && (
+              {shownCheckCode(item.code) && (
                 <span className="me-1.5 font-mono text-xs text-muted-foreground">{item.code}</span>
               )}
               {item.name}

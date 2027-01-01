@@ -1,5 +1,6 @@
 'use client'
 
+import { shownCheckCode } from '@/features/dvi/Lib/inspectionBridge'
 import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useConfirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
@@ -622,7 +623,7 @@ export function InspectionItemRow({
             id={nameId}
             className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-medium"
           >
-            {item.code && (
+            {shownCheckCode(item.code) && (
               <span className="text-muted-foreground font-mono text-xs">{item.code}</span>
             )}
             <span>{item.name}</span>

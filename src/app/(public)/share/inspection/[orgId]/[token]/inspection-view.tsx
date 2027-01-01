@@ -1,5 +1,6 @@
 'use client'
 
+import { shownCheckCode } from '@/features/dvi/Lib/inspectionBridge'
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -566,7 +567,9 @@ export function InspectionView({
                     <li key={item.id} className={`rounded-lg border p-3 ${token.soft}`}>
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-sm font-medium">
-                          {item.code && <span className="mr-2 font-mono text-xs">{item.code}</span>}
+                          {shownCheckCode(item.code) && (
+                            <span className="mr-2 font-mono text-xs">{item.code}</span>
+                          )}
                           {item.name}
                         </p>
                         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold">
@@ -611,7 +614,7 @@ export function InspectionView({
                       <li key={item.id} className="px-4 py-3">
                         <div className="flex items-start justify-between gap-3">
                           <p className="text-sm font-medium">
-                            {item.code && (
+                            {shownCheckCode(item.code) && (
                               <span className="mr-2 font-mono text-xs text-gray-500">
                                 {item.code}
                               </span>

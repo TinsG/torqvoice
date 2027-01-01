@@ -118,3 +118,12 @@ export function toItemUpdate(
   if (!issue) return { condition: 'not_inspected', notes: '' }
   return { condition: statusToCondition(issue.status), notes: joinNote(key, issue) }
 }
+
+/**
+ * A check's code as a reader sees it. A code is normally the check's number
+ * in its standard ("1.1.13") and is printed beside the name; a part key is
+ * only how the 3D car finds its check, and means nothing on paper.
+ */
+export function shownCheckCode(code: string | null | undefined): string | null {
+  return code && !isDviKey(code) ? code : null
+}

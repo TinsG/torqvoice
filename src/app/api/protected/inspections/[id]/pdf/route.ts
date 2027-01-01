@@ -27,6 +27,9 @@ import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySe
 import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/fleetNumberSetting'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
 import { contentDisposition } from '@/lib/content-disposition'
+import { conditionMapLabelsFor } from '@/features/condition-map/Lib/loadMarks.server'
+import { hasDviChecks } from '@/features/dvi/Lib/inspectionBridge'
+import { dviViewsForPrint } from '@/features/dvi/Lib/viewsForPrint'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -77,6 +80,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
               hsn: true,
               tsn: true,
               licensePlate: true,
+              // Chooses the drawing for the page of vehicle views.
+              bodyType: true,
               // Taken away again below for a workshop that has the field off.
               fleetNumber: true,
               mileage: true,
@@ -171,6 +176,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
     const documents = certificateDocuments(inspection.attachments)
 
+    // The views are an enhancement too: a report without them is still the report.
+    let vehicleViews: ReturnType<typeof dviViewsForPrint> = null
+    if (hasDviChecks(inspection.items)) {
+      try {
+        vehicleViews = dviViewsForPrint({
+          items: inspection.items,
+          bodyType: inspection.vehicle.bodyType,
+          labels: await conditionMapLabelsFor(ctx.organizationId, locale),
+          // A4 less the page's margins.
+          width: 515,
+        })
+      } catch (error) {
+        console.error('[Inspection PDF] Vehicle views failed, rendering without them:', error)
+      }
+    }
+
     const element = React.createElement(InspectionPDF, {
       data: {
         ...inspection,
@@ -197,6 +218,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       photosOmitted,
       overviewPhotos,
       attachedDocuments: documents.map((document) => document.fileName),
+      vehicleViews,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as any
     await pdfFontsReady()

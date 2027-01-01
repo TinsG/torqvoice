@@ -1,3 +1,4 @@
+import { shownCheckCode } from '@/features/dvi/Lib/inspectionBridge'
 import { documentNumbers } from '@/lib/document-numbers'
 import { DEFAULT_DATE_FORMAT, formatDateForPdf } from '@/lib/format'
 import {
@@ -241,7 +242,7 @@ export function certificateDataFor(input: {
   }
 
   const rowOf = (item: CertificatePrintItem): CertificateResultRow => ({
-    code: item.code ?? null,
+    code: shownCheckCode(item.code),
     name: item.name,
     // An ungraded check has no grade to print: the cell is left for a pen.
     grade: item.condition === 'not_inspected' ? '' : gradeOf(item.condition),
@@ -287,7 +288,7 @@ export function certificateDataFor(input: {
           },
     summary: summaryParts.join(' · '),
     defects: defectsWorstFirst(graded).map((item) => ({
-      code: item.code ?? null,
+      code: shownCheckCode(item.code),
       name: item.name,
       grade: gradeOf(item.condition),
       color: CONDITION_TOKENS[item.condition as Condition]?.pdf ?? resultToken.pdf,

@@ -1,4 +1,6 @@
-import { Document, Page, Text, View, Image } from '@react-pdf/renderer'
+import { Circle, Document, Image, Page, Path, Svg, Text, View } from '@react-pdf/renderer'
+import { shownCheckCode } from '@/features/dvi/Lib/inspectionBridge'
+import type { ConditionMapPrint } from '@/features/condition-map/Lib/print'
 import { formatDateForPdf, DEFAULT_DATE_FORMAT } from '@/lib/format'
 import { createStyles, gray, getFontBold } from '@/features/vehicles/Components/invoice-pdf/styles'
 import type { TemplateConfig } from '@/features/vehicles/Components/invoice-pdf/types'
@@ -151,6 +153,7 @@ export function InspectionPDF({
   photosOmitted = 0,
   overviewPhotos = [],
   attachedDocuments = [],
+  vehicleViews,
 }: {
   data: InspectionData
   workshop?: WorkshopInfo
@@ -171,6 +174,8 @@ export function InspectionPDF({
   overviewPhotos?: { dataUri: string; caption: string | null }[]
   /** Names of the PDF documents appended after this page, so the reader knows to turn to them. */
   attachedDocuments?: string[]
+  /** The drawings with a pin on each exterior fault; see dvi/Lib/viewsForPrint. */
+  vehicleViews?: ConditionMapPrint | null
 }) {
   const primaryColor = template?.primaryColor || '#d97706'
   const fontFamily = template?.fontFamily || 'Helvetica'
@@ -677,7 +682,7 @@ export function InspectionPDF({
                     }}
                   >
                     <Text style={{ fontSize: 10, fontFamily: fontBold, flex: 1 }}>
-                      {item.code ? `${item.code}  ` : ''}
+                      {shownCheckCode(item.code) ? `${item.code}  ` : ''}
                       {item.name}
                     </Text>
                     <View
@@ -733,7 +738,7 @@ export function InspectionPDF({
                   <View key={i} style={{ ...styles.tableRow, flexDirection: 'column' }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
                       <Text style={{ ...styles.tableCell, width: '10%', color: gray }}>
-                        {item.code || ''}
+                        {shownCheckCode(item.code) || ''}
                       </Text>
                       <Text style={{ ...styles.tableCell, width: '35%' }}>{item.name}</Text>
                       <View style={{ width: '20%', flexDirection: 'row' }}>
@@ -775,6 +780,104 @@ export function InspectionPDF({
           <Text style={{ fontSize: 7, color: gray, marginTop: 4 }}>
             {fillTemplate(label('photosOmitted'), { count: String(photosOmitted) })}
           </Text>
+        )}
+
+        {vehicleViews && (
+          <View style={{ marginBottom: 12 }}>
+            <Text style={styles.sectionTitle}>{labels.vehicleViews || 'Vehicle views'}</Text>
+            {/* The box states its height and never breaks, or react-pdf squeezes
+                the sheet into what is left of a page. */}
+            <View wrap={false} style={{ width: '100%', height: vehicleViews.height, marginTop: 6 }}>
+              <Svg
+                width="100%"
+                height={vehicleViews.height}
+                viewBox={`0 0 ${vehicleViews.viewBox[0]} ${vehicleViews.viewBox[1]}`}
+                preserveAspectRatio="xMidYMid meet"
+              >
+                {vehicleViews.shapes.map((shape, i) => {
+                  if (shape.type === 'path') {
+                    return (
+                      <Path
+                        key={i}
+                        d={shape.d}
+                        stroke={shape.stroke}
+                        strokeWidth={shape.strokeWidth}
+                        fill={shape.fill ?? 'none'}
+                        strokeDasharray={shape.dash?.join(' ')}
+                        opacity={shape.opacity}
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                      />
+                    )
+                  }
+                  if (shape.type === 'circle') {
+                    return (
+                      <Circle
+                        key={i}
+                        cx={shape.cx}
+                        cy={shape.cy}
+                        r={shape.r}
+                        stroke={shape.stroke}
+                        strokeWidth={shape.strokeWidth}
+                        fill={shape.fill ?? 'none'}
+                        opacity={shape.opacity}
+                      />
+                    )
+                  }
+                  return (
+                    <Text
+                      key={i}
+                      x={shape.x}
+                      y={shape.y}
+                      fill={shape.fill}
+                      textAnchor={shape.anchor ?? 'start'}
+                      style={{
+                        fontSize: shape.size,
+                        fontFamily: shape.bold ? fontBold : undefined,
+                      }}
+                    >
+                      {shape.text}
+                    </Text>
+                  )
+                })}
+              </Svg>
+            </View>
+            <View style={{ marginTop: 8 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  borderBottomWidth: 0.5,
+                  borderBottomColor: gray,
+                  paddingBottom: 3,
+                }}
+              >
+                <Text style={{ width: 22, fontSize: 7, color: gray }}>
+                  {labels.conditionMapNo || '#'}
+                </Text>
+                <Text style={{ width: 170, fontSize: 7, color: gray }}>
+                  {labels.vehicleViewsCheck || 'Check'}
+                </Text>
+                <Text style={{ width: 100, fontSize: 7, color: gray }}>
+                  {labels.conditionMapArea || 'Area'}
+                </Text>
+                <Text style={{ width: 55, fontSize: 7, color: gray }}>
+                  {labels.conditionMapSeverity || 'Severity'}
+                </Text>
+                <Text style={{ flex: 1, fontSize: 7, color: gray }}>
+                  {labels.conditionMapNote || 'Note'}
+                </Text>
+              </View>
+              {vehicleViews.rows.map((row) => (
+                <View key={row.n} style={{ flexDirection: 'row', paddingVertical: 3 }} wrap={false}>
+                  <Text style={{ width: 22, fontSize: 8, fontFamily: fontBold }}>{row.n}</Text>
+                  <Text style={{ width: 170, fontSize: 8, paddingRight: 6 }}>{row.kind}</Text>
+                  <Text style={{ width: 100, fontSize: 8, paddingRight: 6 }}>{row.area}</Text>
+                  <Text style={{ width: 55, fontSize: 8 }}>{row.severity}</Text>
+                  <Text style={{ flex: 1, fontSize: 8 }}>{row.note}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
         )}
 
         {(overviewPhotos.length > 0 || attachedDocuments.length > 0) && (
