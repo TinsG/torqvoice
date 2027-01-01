@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { hasDviChecks } from '@/features/dvi/Lib/inspectionBridge'
 import { useFormatDate } from '@/lib/use-format-date'
 import {
   ConfirmConsequenceList,
@@ -32,6 +33,7 @@ import {
 import {
   ChevronRight,
   ArrowLeft,
+  Box,
   CheckCircle2,
   Download,
   FileText,
@@ -277,6 +279,7 @@ export function InspectionPageClient({
   vehicleCategories?: string[]
 }) {
   const t = useTranslations('inspections.page')
+  const tDvi = useTranslations('inspections.dvi')
   const tPreview = useTranslations('common.pdfPreview')
   const router = useRouter()
   const { formatDate } = useFormatDate()
@@ -614,6 +617,15 @@ export function InspectionPageClient({
             )}
           </div>
           <div className="flex w-full items-center gap-1.5 lg:w-auto lg:gap-2">
+            {/* Only a checklist whose checks carry the car's part keys has a 3D view. */}
+            {hasDviChecks(inspection.items) && (
+              <BarButton
+                variant="outline"
+                icon={Box}
+                label={tDvi('open')}
+                onClick={() => router.push(`/inspections/${inspection.id}/3d`)}
+              />
+            )}
             {!isCompleted && (
               <BarButton
                 variant="outline"

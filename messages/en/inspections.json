@@ -525,5 +525,24 @@
       "fail_dangerous": "Some items are unsafe and should be repaired before further use.",
       "incomplete": "This check is still in progress."
     }
+  },
+  "dvi": {
+    "title": "3D inspection",
+    "open": "3D view",
+    "back": "Back to inspection",
+    "view": "View",
+    "tabInspect": "3D inspection",
+    "tabReport": "2D report",
+    "tabReportCount": "2D report ({count})",
+    "vehicleShape": "Vehicle shape",
+    "shape": {
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "truck": "Truck"
+    },
+    "loading3d": "Loading the 3D inspector…",
+    "loadingReport": "Loading the report views…",
+    "saveFailed": "That result could not be saved. The last saved result is shown again.",
+    "readOnly": "This inspection is completed. Reopen it to change a result."
   }
 }
