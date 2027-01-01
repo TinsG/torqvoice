@@ -162,6 +162,10 @@
       "workOrderStatuses": {
         "title": "Work order statuses",
         "description": "Your own steps, and who gets told"
+      },
+      "pdiReport": {
+        "title": "Pre-delivery report",
+        "description": "Title, sections and battery bands"
       }
     },
     "pro": "PRO",
@@ -3553,5 +3557,54 @@
     "saveError": "The meter could not be saved",
     "duplicateName": "There is already a meter with that name.",
     "odometerName": "\"{name}\" is the odometer, which every vehicle already has. Give the meter another name."
+  },
+  "pdiReport": {
+    "title": "Pre-delivery report",
+    "description": "Set up the report a buyer is handed with a pre-delivery inspection. These settings apply to this workshop only.",
+    "wordingTitle": "Branding and wording",
+    "reportTitle": "Report title",
+    "reportTitleHint": "Printed at the top of every report. Leave empty for \"Pre-delivery inspection report\".",
+    "reportTitlePlaceholder": "Pre-delivery inspection report",
+    "declaration": "Declaration",
+    "declarationHint": "Printed above the signatures. Leave empty for the standard text.",
+    "declarationPlaceholder": "This report records the condition of the vehicle as found on the date and at the odometer reading stated above. It covers the items listed and is not a warranty of any component.",
+    "footerNote": "Footer note",
+    "footerNoteHint": "One line at the foot of every page, such as a licence number or an address.",
+    "footerNotePlaceholder": "Licence no. 12345",
+    "accentColor": "Accent colour",
+    "accentColorHint": "The rule under the report's heading. Leave empty to use the colour of your invoices.",
+    "accentColorClear": "Use invoice colour",
+    "showLogo": "Print the logo",
+    "showLogoHint": "Your workshop logo, beside the workshop's name.",
+    "sectionsTitle": "Sections",
+    "sectionsHint": "The result, the vehicle, the customer, the defects and the checklist are always printed.",
+    "section": {
+      "battery": "High-voltage battery panel",
+      "views": "Vehicle views",
+      "readings": "Battery readings",
+      "photos": "Photographic record",
+      "remarks": "Inspector's remarks",
+      "signatures": "Declaration and signatures"
+    },
+    "sectionHint": {
+      "battery": "State of health on its scale, with charge, capacity, voltage and temperature.",
+      "views": "The vehicle from five sides, with a numbered pin on each exterior fault.",
+      "readings": "Every battery reading in one table.",
+      "photos": "Photos taken on the checks and on the inspection.",
+      "remarks": "The notes written on the inspection.",
+      "signatures": "The declaration, and boxes for the inspector and the customer to sign."
+    },
+    "thresholdsTitle": "State of health bands",
+    "thresholdsHint": "How the report words and colours the battery's state of health. The limit that fails an inspection is the minimum set on the checklist's state of health check, under Inspection templates.",
+    "sohFail": "Poor below (%)",
+    "sohGood": "Good from (%)",
+    "sohOrder": "\"Good from\" cannot be lower than \"Poor below\".",
+    "numberTitle": "Report number",
+    "numberPrefix": "Prefix",
+    "numberPrefixHint": "Followed by the inspection's own reference. A certificate number typed on an inspection is printed in its place.",
+    "numberPreview": "Example: {number}",
+    "save": "Save",
+    "saved": "Pre-delivery report settings saved",
+    "saveFailed": "The settings could not be saved"
   }
 }

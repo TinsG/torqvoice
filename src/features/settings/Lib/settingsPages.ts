@@ -30,6 +30,7 @@ export type SettingsPageKey =
   | 'workOrderStatuses'
   | 'maintenance'
   | 'inspectionReminders'
+  | 'pdiReport'
   | 'alerts'
   | 'tireHotel'
   | 'reportSchedule'
@@ -113,6 +114,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { key: 'workOrderStatuses', href: '/settings/work-order-statuses', category: 'workshop' },
   { key: 'maintenance', href: '/settings/maintenance', category: 'workshop' },
   { key: 'inspectionReminders', href: '/settings/inspection-reminders', category: 'workshop' },
+  { key: 'pdiReport', href: '/settings/pdi-report', category: 'workshop' },
   { key: 'alerts', href: '/settings/alerts', category: 'workshop' },
   { key: 'tireHotel', href: '/settings/tire-hotel', category: 'workshop', gate: 'tireHotel' },
   {

@@ -162,6 +162,10 @@
       "workOrderStatuses": {
         "title": "حالات أوامر العمل",
         "description": "خطواتك الخاصة، ومن يتم إبلاغه"
+      },
+      "pdiReport": {
+        "title": "Pre-delivery report",
+        "description": "Title, sections and battery bands"
       }
     },
     "pro": "احترافي",

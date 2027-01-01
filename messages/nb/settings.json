@@ -162,6 +162,10 @@
       "workOrderStatuses": {
         "title": "Statuser for arbeidsordre",
         "description": "Dine egne steg, og hvem som får beskjed"
+      },
+      "pdiReport": {
+        "title": "Pre-delivery report",
+        "description": "Title, sections and battery bands"
       }
     },
     "pro": "PRO",

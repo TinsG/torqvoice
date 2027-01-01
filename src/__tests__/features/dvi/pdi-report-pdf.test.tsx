@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import '@/features/vehicles/Components/invoice-pdf/fonts'
 import { loadConditionMapLabels } from '@/features/condition-map/Lib/labels'
 import { PdiReportPDF, type PdiReportData } from '@/features/dvi/Components/PdiReportPDF'
+import { type PdiReportConfig, readPdiReportConfig } from '@/features/dvi/Lib/pdiReportSettings'
 import { dviViewsForPrint } from '@/features/dvi/Lib/viewsForPrint'
 import { EN_LIBRARY } from '@/features/inspections/Lib/inspectionLibrary'
 import { getPreset } from '@/features/inspections/Lib/templatePresets'
@@ -90,7 +91,7 @@ function inspected(presetId: string, soh = 96): Item[] {
   })
 }
 
-async function render(items: Item[], out?: string) {
+async function render(items: Item[], out?: string, config?: PdiReportConfig) {
   const data: PdiReportData = {
     id: 'cmjq3k1x90007abcd12ef34gh',
     status: 'completed',
@@ -131,6 +132,7 @@ async function render(items: Item[], out?: string) {
     dateFormat: 'dd MMM yyyy',
     locale: 'en',
     vehicleViews,
+    config,
   })
   const buffer = await renderToBuffer(element as any)
   if (out && process.env.PDI_PDF_DIR) await writeFile(`${process.env.PDI_PDF_DIR}/${out}`, buffer)
@@ -145,6 +147,23 @@ describe('the pre-delivery inspection report', () => {
 
   it('prints an electric vehicle that fails on state of health', async () => {
     const buffer = await render(inspected('pdi-ev', 64), 'pdi-ev-low-soh.pdf')
+    expect(buffer.subarray(0, 5).toString()).toBe('%PDF-')
+  })
+
+  it('prints a workshop’s own title, bands, prefix and choice of sections', async () => {
+    const config = readPdiReportConfig({
+      'pdiReport.title': 'Yonab EV delivery certificate',
+      'pdiReport.declaration':
+        'Yonab Auto Service certifies the readings above were taken on its own equipment.',
+      'pdiReport.footerNote': 'Trade licence 14/667/12345',
+      'pdiReport.accentColor': '#0f766e',
+      'pdiReport.showReadings': 'false',
+      'pdiReport.showRemarks': 'false',
+      'pdiReport.sohFail': '75',
+      'pdiReport.sohGood': '90',
+      'pdiReport.numberPrefix': 'YONAB-PDI-',
+    })
+    const buffer = await render(inspected('pdi-ev', 88), 'pdi-custom.pdf', config)
     expect(buffer.subarray(0, 5).toString()).toBe('%PDF-')
   })
 

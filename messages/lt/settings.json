@@ -162,6 +162,10 @@
       "workOrderStatuses": {
         "title": "Užsakymų būsenos",
         "description": "Jūsų žingsniai ir kam pranešama"
+      },
+      "pdiReport": {
+        "title": "Pre-delivery report",
+        "description": "Title, sections and battery bands"
       }
     },
     "pro": "PRO",

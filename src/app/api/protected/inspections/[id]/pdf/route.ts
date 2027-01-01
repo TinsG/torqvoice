@@ -30,6 +30,7 @@ import { contentDisposition } from '@/lib/content-disposition'
 import { conditionMapLabelsFor } from '@/features/condition-map/Lib/loadMarks.server'
 import { PdiReportPDF } from '@/features/dvi/Components/PdiReportPDF'
 import { hasDviChecks } from '@/features/dvi/Lib/inspectionBridge'
+import { pdiReportNumber, readPdiReportConfig } from '@/features/dvi/Lib/pdiReportSettings'
 import { dviViewsForPrint } from '@/features/dvi/Lib/viewsForPrint'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -197,8 +198,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
     // A pre-delivery inspection has a report of its own: the form a buyer is
     // handed with the keys, not the general certificate.
-    const Report = hasDviChecks(inspection.items) ? PdiReportPDF : InspectionPDF
-    const element = React.createElement(Report as typeof InspectionPDF, {
+    const isPdi = hasDviChecks(inspection.items)
+    const pdiConfig = readPdiReportConfig(settingsMap)
+    const Report = isPdi ? PdiReportPDF : InspectionPDF
+    const element = React.createElement(Report as React.ComponentType<Record<string, unknown>>, {
       data: {
         ...inspection,
         // The type key and the fleet number each only for a workshop that uses it.
@@ -225,6 +228,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       overviewPhotos,
       attachedDocuments: documents.map((document) => document.fileName),
       vehicleViews,
+      // Read by the pre-delivery report only.
+      config: pdiConfig,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as any
     await pdfFontsReady()
@@ -233,7 +238,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const body = await appendCertificateDocuments(buffer, documents)
 
     const vehicleName = vehicleNameOf(inspection.vehicle, '-')
-    const fileName = `Inspection-${vehicleName}.pdf`
+    const fileName = isPdi
+      ? `${pdiReportNumber(inspection, pdiConfig)}-${vehicleName}.pdf`
+      : `Inspection-${vehicleName}.pdf`
 
     return new NextResponse(body, {
       headers: {

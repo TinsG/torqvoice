@@ -162,6 +162,10 @@
       "workOrderStatuses": {
         "title": "Darba pasūtījumu statusi",
         "description": "Jūsu soļi un to, kam tiek paziņots"
+      },
+      "pdiReport": {
+        "title": "Pre-delivery report",
+        "description": "Title, sections and battery bands"
       }
     },
     "pro": "PRO",

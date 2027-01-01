@@ -374,6 +374,26 @@ export const SETTING_KEYS = {
   /// quote only. Unset means on.
   WARRANTY_APPLY_TO_QUOTES: 'warranty.applyToQuotes',
   WARRANTY_APPLY_TO_WORK_ORDERS: 'warranty.applyToWorkOrders',
+  /// The pre-delivery inspection report, per workshop. The wording keys are
+  /// empty for the report's own text; a section key is 'false' to leave that
+  /// section off, unset means on. See src/features/dvi/Lib/pdiReportSettings.ts.
+  PDI_REPORT_TITLE: 'pdiReport.title',
+  PDI_REPORT_DECLARATION: 'pdiReport.declaration',
+  PDI_REPORT_FOOTER_NOTE: 'pdiReport.footerNote',
+  PDI_REPORT_ACCENT_COLOR: 'pdiReport.accentColor',
+  PDI_REPORT_SHOW_LOGO: 'pdiReport.showLogo',
+  PDI_REPORT_SHOW_BATTERY: 'pdiReport.showBattery',
+  PDI_REPORT_SHOW_VIEWS: 'pdiReport.showViews',
+  PDI_REPORT_SHOW_READINGS: 'pdiReport.showReadings',
+  PDI_REPORT_SHOW_PHOTOS: 'pdiReport.showPhotos',
+  PDI_REPORT_SHOW_REMARKS: 'pdiReport.showRemarks',
+  PDI_REPORT_SHOW_SIGNATURES: 'pdiReport.showSignatures',
+  /// State of health bands on the report, in percent: poor below the first,
+  /// good from the second. Unset means 70 and 80.
+  PDI_REPORT_SOH_FAIL: 'pdiReport.sohFail',
+  PDI_REPORT_SOH_GOOD: 'pdiReport.sohGood',
+  /// What a report number starts with, ahead of the inspection's reference.
+  PDI_REPORT_NUMBER_PREFIX: 'pdiReport.numberPrefix',
   /// When a share link stops working, per kind of document: 'never',
   /// 'afterSharing', and for invoices also 'afterPayment'. Unset means the
   /// default: 30 days after payment for invoices, 30 days after sending for

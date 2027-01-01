@@ -162,6 +162,10 @@
       "workOrderStatuses": {
         "title": "Статуси на работните поръчки",
         "description": "Вашите етапи и кой да бъде уведомяван"
+      },
+      "pdiReport": {
+        "title": "Pre-delivery report",
+        "description": "Title, sections and battery bands"
       }
     },
     "pro": "PRO",

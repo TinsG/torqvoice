@@ -162,6 +162,10 @@
       "workOrderStatuses": {
         "title": "Auftragsstatus",
         "description": "Eigene Schritte, und wer informiert wird"
+      },
+      "pdiReport": {
+        "title": "Pre-delivery report",
+        "description": "Title, sections and battery bands"
       }
     },
     "pro": "PRO",

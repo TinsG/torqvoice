@@ -12,6 +12,11 @@ import type { TemplateConfig } from '@/features/vehicles/Components/invoice-pdf/
 import { DEFAULT_DATE_FORMAT, formatDateForPdf } from '@/lib/format'
 import { ENGINE_KEYS, PART_DEFS } from '../Lib/dviModel'
 import { isDviKey, splitNote } from '../Lib/inspectionBridge'
+import {
+  DEFAULT_PDI_REPORT_CONFIG,
+  type PdiReportConfig,
+  pdiReportNumber,
+} from '../Lib/pdiReportSettings'
 
 /**
  * The pre-delivery inspection report.
@@ -84,7 +89,7 @@ export const PDI_REPORT_LABELS: Record<string, string> = {
   pdiSohFair: 'Fair',
   pdiSohPoor: 'Poor, below the limit',
   pdiSohNone: 'Not measured',
-  pdiSohLimit: 'Limit: min 70 %. Good from 80 %.',
+  pdiSohLimit: 'Poor below {fail} %. Good from {good} %.',
   pdiSoc: 'State of charge',
   pdiSocDash: 'Charge shown on dashboard',
   pdiCapacity: 'Capacity, current / factory',
@@ -187,6 +192,8 @@ export interface PdiReportProps {
   photosOmitted?: number
   overviewPhotos?: { dataUri: string; caption: string | null }[]
   vehicleViews?: ConditionMapPrint | null
+  /** How this workshop has set its report up; see Lib/pdiReportSettings. */
+  config?: PdiReportConfig
 }
 
 type Grade = 'pass' | 'advisory' | 'fail' | 'na' | 'open'
@@ -228,13 +235,20 @@ export function PdiReportPDF({
   photos = {},
   photosOmitted = 0,
   overviewPhotos = [],
-  vehicleViews,
+  vehicleViews: allViews,
+  config = DEFAULT_PDI_REPORT_CONFIG,
 }: PdiReportProps) {
-  const accent = template?.primaryColor || INK
+  const accent = config.accentColor || template?.primaryColor || INK
+  const show = config.sections
+  const vehicleViews = show.views ? allViews : null
   const family = template?.fontFamily || 'Helvetica'
   const regular = getFontRegular(family)
   const bold = getFontBold(family)
-  const t = (key: string) => labels[key] || PDI_REPORT_LABELS[key] || key
+  const words: Record<string, string> = {
+    ...(config.title ? { pdiTitle: config.title } : {}),
+    ...(config.declaration ? { pdiDeclarationText: config.declaration } : {}),
+  }
+  const t = (key: string) => words[key] || labels[key] || PDI_REPORT_LABELS[key] || key
   const date = (value: Date) =>
     formatDateForPdf(value, dateFormat || DEFAULT_DATE_FORMAT, timezone || undefined, locale)
 
@@ -295,7 +309,7 @@ export function PdiReportPDF({
   const isHybrid = items.some((item) =>
     (ENGINE_KEYS as readonly string[]).includes(item.code ?? '')
   )
-  const reportNo = data.certificateNumber || `PDI-${data.id.slice(-8).toUpperCase()}`
+  const reportNo = pdiReportNumber(data, config)
   const inspectedOn = date(data.completedAt ?? data.createdAt)
   const odometer = data.mileage ?? data.vehicle.mileage
   const shopName = workshop?.name || ''
@@ -304,9 +318,9 @@ export function PdiReportPDF({
   const sohBand =
     soh === null
       ? { word: t('pdiSohNone'), ink: FAINT }
-      : soh >= 80
+      : soh >= config.sohGood
         ? { word: t('pdiSohGood'), ink: PASS }
-        : soh >= 70
+        : soh >= config.sohFail
           ? { word: t('pdiSohFair'), ink: ADVISORY }
           : { word: t('pdiSohPoor'), ink: FAIL }
   const factory = value('factory_capacity')
@@ -503,9 +517,21 @@ export function PdiReportPDF({
     const marker = soh === null ? null : at(Math.max(0, Math.min(100, soh)))
     return (
       <Svg width={w} height={30} viewBox={`0 0 ${w} 30`}>
-        <Rect x={0} y={9} width={at(70)} height={9} fill="#f4d3d3" />
-        <Rect x={at(70)} y={9} width={at(10)} height={9} fill="#f6e3bd" />
-        <Rect x={at(80)} y={9} width={at(20)} height={9} fill="#cfe6d4" />
+        <Rect x={0} y={9} width={at(config.sohFail)} height={9} fill="#f4d3d3" />
+        <Rect
+          x={at(config.sohFail)}
+          y={9}
+          width={at(config.sohGood - config.sohFail)}
+          height={9}
+          fill="#f6e3bd"
+        />
+        <Rect
+          x={at(config.sohGood)}
+          y={9}
+          width={at(100 - config.sohGood)}
+          height={9}
+          fill="#cfe6d4"
+        />
         <Rect
           x={0.3}
           y={9}
@@ -515,10 +541,10 @@ export function PdiReportPDF({
           strokeWidth={0.6}
           fill="none"
         />
-        {[70, 80].map((tick) => (
+        {[...new Set([config.sohFail, config.sohGood])].map((tick) => (
           <Path key={tick} d={`M${at(tick)} 9 L${at(tick)} 21`} stroke={MUTED} strokeWidth={0.6} />
         ))}
-        {[0, 70, 80, 100].map((tick) => (
+        {[...new Set([0, config.sohFail, config.sohGood, 100])].map((tick) => (
           <Text
             key={tick}
             x={tick === 0 ? 0 : tick === 100 ? w : at(tick)}
@@ -688,7 +714,7 @@ export function PdiReportPDF({
           }}
         >
           <View style={{ flexDirection: 'row', gap: 10, flex: 1 }}>
-            {logoDataUri && template?.showLogo !== false && (
+            {logoDataUri && config.showLogo && template?.showLogo !== false && (
               <Image
                 src={logoDataUri}
                 style={{ height: 38, maxWidth: 110, objectFit: 'contain' }}
@@ -850,7 +876,7 @@ export function PdiReportPDF({
         </View>
 
         {/* Battery */}
-        {readings.length > 0 && (
+        {show.battery && readings.length > 0 && (
           <View wrap={false}>
             <Heading no={nextNo()}>{t('pdiBattery')}</Heading>
             <Box>
@@ -886,7 +912,9 @@ export function PdiReportPDF({
                   </View>
                   <SohScale />
                   <Text style={{ fontSize: 6.5, color: FAINT, marginTop: 3 }}>
-                    {t('pdiSohLimit')}
+                    {t('pdiSohLimit')
+                      .replace('{fail}', String(config.sohFail))
+                      .replace('{good}', String(config.sohGood))}
                   </Text>
                 </View>
                 <View style={{ flex: 1 }}>
@@ -1069,7 +1097,7 @@ export function PdiReportPDF({
         })}
 
         {/* Readings */}
-        {readings.length > 0 && (
+        {show.readings && readings.length > 0 && (
           <View>
             <Heading no={nextNo()}>{t('pdiReadings')}</Heading>
             <TableHead>
@@ -1131,7 +1159,7 @@ export function PdiReportPDF({
         )}
 
         {/* Photos */}
-        {figures.length > 0 && (
+        {show.photos && figures.length > 0 && (
           <View>
             <Heading no={nextNo()}>{t('pdiPhotos')}</Heading>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -1165,50 +1193,54 @@ export function PdiReportPDF({
         )}
 
         {/* Remarks and signatures */}
-        <View wrap={false}>
-          <Heading no={nextNo()}>{t('pdiRemarks')}</Heading>
-          <Box style={{ minHeight: 44, padding: 6 }}>
-            <Text style={{ ...body, lineHeight: 1.4 }}>{data.notes ?? ''}</Text>
-          </Box>
-        </View>
-
-        <View wrap={false}>
-          <Heading no={nextNo()}>{t('pdiDeclaration')}</Heading>
-          <Text style={{ fontSize: 7.5, color: MUTED, lineHeight: 1.4 }}>
-            {t('pdiDeclarationText')}
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-            {[
-              { title: t('pdiSignInspector'), name: data.inspectorName ?? '' },
-              { title: t('pdiSignCustomer'), name: data.vehicle.customer?.name ?? '' },
-            ].map((party) => (
-              <Box key={party.title} style={{ flex: 1 }}>
-                <BoxTitle>{party.title}</BoxTitle>
-                <FieldRow>
-                  <Field label={t('pdiName')} last>
-                    {party.name}
-                  </Field>
-                </FieldRow>
-                <View style={{ flexDirection: 'row' }}>
-                  <View
-                    style={{
-                      flex: 2,
-                      height: 46,
-                      padding: 6,
-                      borderRightWidth: 0.5,
-                      borderRightColor: HAIR,
-                    }}
-                  >
-                    <Text style={caption}>{t('pdiSignature').toUpperCase()}</Text>
-                  </View>
-                  <View style={{ flex: 1, height: 46, padding: 6 }}>
-                    <Text style={caption}>{t('pdiSignDate').toUpperCase()}</Text>
-                  </View>
-                </View>
-              </Box>
-            ))}
+        {show.remarks && (
+          <View wrap={false}>
+            <Heading no={nextNo()}>{t('pdiRemarks')}</Heading>
+            <Box style={{ minHeight: 44, padding: 6 }}>
+              <Text style={{ ...body, lineHeight: 1.4 }}>{data.notes ?? ''}</Text>
+            </Box>
           </View>
-        </View>
+        )}
+
+        {show.signatures && (
+          <View wrap={false}>
+            <Heading no={nextNo()}>{t('pdiDeclaration')}</Heading>
+            <Text style={{ fontSize: 7.5, color: MUTED, lineHeight: 1.4 }}>
+              {t('pdiDeclarationText')}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+              {[
+                { title: t('pdiSignInspector'), name: data.inspectorName ?? '' },
+                { title: t('pdiSignCustomer'), name: data.vehicle.customer?.name ?? '' },
+              ].map((party) => (
+                <Box key={party.title} style={{ flex: 1 }}>
+                  <BoxTitle>{party.title}</BoxTitle>
+                  <FieldRow>
+                    <Field label={t('pdiName')} last>
+                      {party.name}
+                    </Field>
+                  </FieldRow>
+                  <View style={{ flexDirection: 'row' }}>
+                    <View
+                      style={{
+                        flex: 2,
+                        height: 46,
+                        padding: 6,
+                        borderRightWidth: 0.5,
+                        borderRightColor: HAIR,
+                      }}
+                    >
+                      <Text style={caption}>{t('pdiSignature').toUpperCase()}</Text>
+                    </View>
+                    <View style={{ flex: 1, height: 46, padding: 6 }}>
+                      <Text style={caption}>{t('pdiSignDate').toUpperCase()}</Text>
+                    </View>
+                  </View>
+                </Box>
+              ))}
+            </View>
+          </View>
+        )}
 
         {/* Foot */}
         <View
@@ -1227,7 +1259,7 @@ export function PdiReportPDF({
           }}
         >
           <Text style={{ fontSize: 7, color: MUTED }}>
-            {[shopName, reportNo, inspectedOn].filter(Boolean).join('  ·  ')}
+            {[shopName, reportNo, inspectedOn, config.footerNote].filter(Boolean).join('  ·  ')}
           </Text>
           {torqvoiceLogoDataUri && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>

@@ -269,7 +269,7 @@
     "pdiSohFair": "Fair",
     "pdiSohPoor": "Poor, below the limit",
     "pdiSohNone": "Not measured",
-    "pdiSohLimit": "Limit: min 70 %. Good from 80 %.",
+    "pdiSohLimit": "Poor below {fail} %. Good from {good} %.",
     "pdiSoc": "State of charge",
     "pdiSocDash": "Charge shown on dashboard",
     "pdiCapacity": "Capacity, current / factory",
