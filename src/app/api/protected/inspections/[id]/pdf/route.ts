@@ -28,6 +28,7 @@ import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/f
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
 import { contentDisposition } from '@/lib/content-disposition'
 import { conditionMapLabelsFor } from '@/features/condition-map/Lib/loadMarks.server'
+import { PdiReportPDF } from '@/features/dvi/Components/PdiReportPDF'
 import { hasDviChecks } from '@/features/dvi/Lib/inspectionBridge'
 import { dviViewsForPrint } from '@/features/dvi/Lib/viewsForPrint'
 
@@ -82,6 +83,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
               licensePlate: true,
               // Chooses the drawing for the page of vehicle views.
               bodyType: true,
+              // Printed on the pre-delivery report.
+              color: true,
               // Taken away again below for a workshop that has the field off.
               fleetNumber: true,
               mileage: true,
@@ -192,7 +195,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       }
     }
 
-    const element = React.createElement(InspectionPDF, {
+    // A pre-delivery inspection has a report of its own: the form a buyer is
+    // handed with the keys, not the general certificate.
+    const Report = hasDviChecks(inspection.items) ? PdiReportPDF : InspectionPDF
+    const element = React.createElement(Report as typeof InspectionPDF, {
       data: {
         ...inspection,
         // The type key and the fleet number each only for a workshop that uses it.
